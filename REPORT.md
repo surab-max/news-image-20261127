@@ -40,8 +40,28 @@ viewing the render.
 - `node main.ts` twice (MAKEFUN_OUTPUT_DIR=out / out2): copies entry.png,
   verifies PNG header, 1024×1024, 104,340 bytes and SHA-256 match;
   both runs identical.
-- `node cli/makefun.mjs bundle --dry-run`: (see below; run before pushing
-  so the session is found while the build is fresh).
+- `node cli/makefun.mjs bundle --dry-run` (kit dir, with --session for
+  this session, --system-prompt, --harness Muse, --model muse-spark-1.3,
+  --provider meta, --effort default, --mcp none): this session found —
+  41 turns, 141 lines kept; parent session aec81fd6 (the daily-grind
+  worker) found, 29 turns, 110 lines; system prompt uploaded; AGENTS.md
+  collected. Two fixes needed at bundle time: (1) run record is missing
+  the prompt — pass `--prompt-file /tmp/news27-prompt.txt
+  --prompt-origin scheduled --prompt-via "make.fun daily bounty grind
+  cron (job makefun-daily-bounty-grind) via parent worker"` (the file
+  holds the cron BODY verbatim, Kang's configured scheduled prompt);
+  (2) token-usage rows: 0 attached yet — muse.db returns no rows for
+  this agent until its messages are delivered, so re-pull the SELECT
+  (bundle --help step 1) for agent ids dea34c8e-5265-4dab-a5d7-7cd2b51d62d3
+  AND aec81fd6-16a7-4e32-b56c-5dd275beed24 (parent) at bundle time and pass
+  `--muse-usage <file>`. NOTE: this session's rows are written only once
+  its run completes — if the pull still returns 0 rows for this agent at
+  bundle time, do NOT submit (the entry would be rejected for missing
+  usage); instead hand off to the parent/follow-up to bundle + submit
+  after this session ends, with the session file at
+  `~/agents/agent-dea34c8e-5265-4dab-a5d7-7cd2b51d62d3/sessions/dea34c8e-5265-4dab-a5d7-7cd2b51d62d3.jsonl`.
+  Pre-opening sessions were correctly left out with warnings; do NOT
+  force-include them.
 
 ## Status
 
